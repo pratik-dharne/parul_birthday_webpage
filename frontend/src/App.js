@@ -63,7 +63,7 @@ export default function App() {
         <Countdown unlocked={unlocked} />
         <Marquee />
         <Chapters />
-        <SeasonalCelebration />
+        <SeasonalCelebration unlocked={unlocked} />
         <Gallery />
         <SurpriseZone />
         <CakeMoment />
