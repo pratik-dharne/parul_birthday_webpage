@@ -45,7 +45,29 @@ const FlowerSprig = ({ className = "", style }) => (
   </svg>
 );
 
+const getHeroContent = () => {
+  const preview = new URLSearchParams(window.location.search).get('seasonal-preview');
+  const valid = ['christmas-season', 'christmas-day', 'winter', 'new-year-eve', 'new-year-day'];
+  let season = valid.includes(preview) ? preview : 'none';
+  if (season === 'none') {
+    const now = new Date(); const month = now.getMonth(); const day = now.getDate();
+    if (month === 11 && day <= 24) season = 'christmas-season';
+    else if (month === 11 && day === 25) season = 'christmas-day';
+    else if (month === 11 && day <= 30) season = 'winter';
+    else if (month === 11 && day === 31) season = 'new-year-eve';
+    else if (month === 0 && day === 1) season = 'new-year-day';
+  }
+  const messages = {
+    'christmas-season': { date: 'A Little Christmas Magic', first: 'Wishing You a', second: 'Beautiful Christmas Season ✨', wish: 'May this season bring you warmth, peace, happiness, and countless little reasons to smile. May every wish in your heart find its way to you. ❤️', subtitle: 'Sending you a little extra warmth, joy, and magic this holiday season.' },
+    'christmas-day': { date: 'December 25 · Christmas Day', first: 'Merry Christmas,', second: 'Parul! 🎄', wish: 'May this Christmas bring you peace, happiness, warmth, and countless reasons to smile. I hope all the little things you’ve been wishing for find their way to you. ✨❤️', subtitle: 'Wishing you a Christmas filled with warmth, love, and beautiful moments.' },
+    winter: { date: 'A Little Winter Wish', first: 'Wishing You a', second: 'Peaceful Winter, Parul ❄️', wish: 'May these quieter days bring you comfort, calm, and time to enjoy the little things. Stay warm, keep smiling, and remember that brighter days are always ahead. ❤️', subtitle: 'A gentle reminder to slow down, take care, and enjoy the season.' },
+    'new-year-eve': { date: 'December 31 · New Year’s Eve', first: 'A New Chapter Is', second: 'Almost Here, Parul! ✨', wish: 'May the year ahead bring you beautiful surprises, fresh opportunities, and countless reasons to smile. Leave behind what weighs you down and carry forward everything that makes you stronger. ❤️', subtitle: 'Counting down to a brighter year and all the wonderful things waiting for you.' },
+    'new-year-day': { date: 'January 1 · A New Beginning', first: 'Happy New Year,', second: 'Parul! 🥂', wish: 'I hope this year brings you closer to every dream you’re working towards. May you find strength on difficult days, happiness in little moments, and success in everything you do. Never stop believing in yourself. ❤️', subtitle: 'Keep shining. Your best chapters are still ahead. ✨' }
+  };
+  return messages[season] || null;
+};
 export default function Hero() {
+  const seasonal = getHeroContent();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const ySlow = useTransform(scrollYProgress, [0, 1], [0, 120]);
@@ -86,13 +108,13 @@ export default function Hero() {
           className="inline-flex items-center gap-2 rounded-full border border-[#F4C2D7] bg-white/70 backdrop-blur px-5 py-2 text-xs font-medium uppercase tracking-[0.25em] text-[#9E4770] mb-10"
           data-testid="hero-date-pill"
         >
-          <Sparkles size={13} /> September 26 <Sparkles size={13} />
+          <Sparkles size={13} /> {seasonal ? seasonal.date : "September 26"} <Sparkles size={13} />
         </motion.div>
 
         <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.08] text-[#2D1527]">
-          <MaskedLine delay={0.5}>Happy Birthday,</MaskedLine>
+          <MaskedLine delay={0.5}>{seasonal ? seasonal.first : "Happy Birthday,"}</MaskedLine>
           <MaskedLine delay={0.72} className="italic font-light text-gradient-rose">
-            Parul
+            {seasonal ? seasonal.second : "Parul"}
           </MaskedLine>
         </h1>
 
@@ -107,8 +129,7 @@ export default function Hero() {
             data-testid="hero-flower-line"
             className="font-display italic text-base sm:text-lg text-[#9E4770] leading-relaxed"
           >
-            Like the flower, symbolize quiet beauty, grace, and resilience. You never seek attention; you simply bring
-            calm, warmth, and steadiness wherever you go, just by being yourself.
+            {seasonal ? seasonal.wish : "Like the flower, symbolize quiet beauty, grace, and resilience. You never seek attention; you simply bring calm, warmth, and steadiness wherever you go, just by being yourself."}
           </p>
           <FlowerSprig
             className="h-12 w-8 shrink-0 -scale-x-100 origin-bottom animate-[flower-sway_3.6s_ease-in-out_infinite]"
@@ -123,7 +144,7 @@ export default function Hero() {
           className="mt-6 max-w-md mx-auto text-base sm:text-lg font-light text-[#4A3245] leading-relaxed"
           data-testid="hero-subtitle"
         >
-          Celebrating another trip around the sun — and the wonderful person taking it.
+          {seasonal ? seasonal.subtitle : "Celebrating another trip around the sun — and the wonderful person taking it."}
         </motion.p>
       </motion.div>
 
