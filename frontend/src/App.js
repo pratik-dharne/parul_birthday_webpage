@@ -59,11 +59,11 @@ export default function App() {
       </AnimatePresence>
       <Nav />
       <main>
+        <SeasonalCelebration unlocked={unlocked} />
         <Hero />
         <Countdown unlocked={unlocked} />
         <Marquee />
         <Chapters />
-        <SeasonalCelebration unlocked={unlocked} />
         <Gallery />
         <SurpriseZone />
         <CakeMoment />
