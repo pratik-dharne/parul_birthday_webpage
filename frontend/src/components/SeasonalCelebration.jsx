@@ -4,6 +4,18 @@ import { Gift, Snowflake, Sparkles } from "lucide-react";
 import confetti from "canvas-confetti";
 
 const getSeason = () => {
+  // Optional preview override for reviewing seasonal designs before their dates.
+  // Normal visitors continue to see the season selected by the calendar date.
+  const preview = new URLSearchParams(window.location.search).get("seasonal-preview");
+  const previewSeasons = [
+    "christmas-season",
+    "christmas-day",
+    "winter",
+    "new-year-eve",
+    "new-year-day",
+  ];
+  if (previewSeasons.includes(preview)) return preview;
+
   const now = new Date();
   const month = now.getMonth();
   const day = now.getDate();
