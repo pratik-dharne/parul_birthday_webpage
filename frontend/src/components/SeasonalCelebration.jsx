@@ -100,7 +100,7 @@ function NewYearCard({ isEve }) {
   );
 }
 
-export default function SeasonalCelebration() {
+export default function SeasonalCelebration({ unlocked }) {
   const season = getSeason();
   const showSnow = ["christmas-season","christmas-day","winter"].includes(season);
   const showLights = ["christmas-season","christmas-day"].includes(season);
@@ -110,6 +110,6 @@ export default function SeasonalCelebration() {
     {showSnow && <Snowfall />}
     {season === "christmas-day" && <ChristmasCard />}
     {season === "new-year-eve" && <NewYearCard isEve />}
-    {season === "new-year-day" && <NewYearCard isEve={false} />}
+    {season === "new-year-day" && unlocked && <NewYearCard isEve={false} />}
   </>;
 }
