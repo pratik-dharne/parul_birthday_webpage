@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Gift, Snowflake, Sparkles } from "lucide-react";
-import confetti from "canvas-confetti";
+import { Sparkles } from "lucide-react";
 
 const getSeason = () => {
   // Optional preview override for reviewing seasonal designs before their dates.
@@ -54,28 +53,6 @@ function Snowfall() {
   );
 }
 
-function Fireworks() {
-  useEffect(() => {
-    const colors = ["#F7D98B", "#F4C2D7", "#FFFFFF", "#A8D8B9"];
-    const first = confetti({ particleCount: 90, spread: 100, startVelocity: 42, origin: { x: 0.5, y: 0.55 }, colors, ticks: 180 });
-    const timers = [450, 950, 1500].map((delay, i) => setTimeout(() => confetti({ particleCount: 55, spread: 75, startVelocity: 36, origin: { x: i % 2 ? 0.78 : 0.22, y: 0.48 }, colors, ticks: 150 }), delay));
-    return () => { timers.forEach(clearTimeout); if (first?.reset) first.reset(); };
-  }, []);
-  return null;
-}
-
-function ChristmasCard() {
-  return (
-    <section data-testid="seasonal-christmas-card" className="relative overflow-hidden bg-gradient-to-br from-[#F5FAF6] via-[#FFFDF9] to-[#FCEEF2] px-6 py-20 sm:py-24">
-      <div className="relative z-10 mx-auto max-w-3xl rounded-[2rem] border border-[#D7E8DA] bg-white/75 px-7 py-12 text-center shadow-[0_18px_55px_rgba(48,95,67,0.10)] backdrop-blur-sm sm:px-14">
-        <div className="mb-5 flex items-center justify-center gap-3 text-[#477A59]"><Gift size={20} /><span className="text-xs font-semibold uppercase tracking-[0.28em]">A little Christmas wish</span><Snowflake size={20} /></div>
-        <h2 className="font-display text-3xl text-[#315C43] sm:text-4xl">Merry Christmas, Parul! 🎄</h2>
-        <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[#52685A] sm:text-base">May this Christmas bring you peace, happiness, warmth, and countless reasons to smile. I hope all the little things you’ve been wishing for find their way to you. ✨❤️</p>
-      </div>
-    </section>
-  );
-}
-
 function getTimeRemaining() {
   const now = new Date();
   const total = Math.max(0, new Date(now.getFullYear() + 1, 0, 1) - now);
@@ -120,8 +97,6 @@ export default function SeasonalCelebration({ unlocked }) {
   return <>
     {showLights && <ChristmasLights />}
     {showSnow && <Snowfall />}
-    {season === "christmas-day" && <ChristmasCard />}
     {season === "new-year-eve" && <NewYearCard isEve />}
-    {season === "new-year-day" && unlocked && <NewYearCard isEve={false} />}
   </>;
 }
