@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowUp, Sparkles, Gift } from "lucide-react";
+import { ArrowUp, Sparkles } from "lucide-react";
 
 export default function Footer() {
   const ctxRef = useRef(null);
@@ -59,6 +59,9 @@ export default function Footer() {
         </p>
         <p className="mt-8 text-sm text-[#F9F3E5]/60 font-light">
           May this year be your softest, bravest, brightest one yet.
+        </p>
+        <p className="mt-4 text-sm text-[#F9F3E5]/60 font-light">
+          Until next time, take care and keep smiling. ✨
         </p>
         <a
           href="#hero"
