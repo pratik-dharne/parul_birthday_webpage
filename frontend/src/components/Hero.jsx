@@ -55,14 +55,14 @@ const getHeroContent = () => {
     else if (month === 11 && day === 25) season = 'christmas-day';
     else if (month === 11 && day <= 30) season = 'winter';
     else if (month === 11 && day === 31) season = 'new-year-eve';
-    else if (month === 0 && day === 1) season = 'new-year-day';
+    else if (month === 0) season = 'new-year-day';
   }
   const messages = {
     'christmas-season': { date: 'A Little Christmas Magic', first: 'Wishing You a', second: 'Beautiful Christmas Season ✨', wish: 'May this season bring you warmth, peace, happiness, and countless little reasons to smile. May every wish in your heart find its way to you. ❤️', subtitle: 'Sending you a little extra warmth, joy, and magic this holiday season.' },
     'christmas-day': { date: 'December 25 · Christmas Day', first: 'Merry Christmas,', second: 'Parul! 🎄', wish: 'May this Christmas bring you peace, happiness, warmth, and countless reasons to smile. I hope all the little things you’ve been wishing for find their way to you. ✨❤️', subtitle: 'Wishing you a Christmas filled with warmth, love, and beautiful moments.' },
     winter: { date: 'A Little Winter Wish', first: 'Wishing You a', second: 'Peaceful Winter, Parul ❄️', wish: 'May these quieter days bring you comfort, calm, and time to enjoy the little things. Stay warm, keep smiling, and remember that brighter days are always ahead. ❤️', subtitle: 'A gentle reminder to slow down, take care, and enjoy the season.' },
     'new-year-eve': { date: 'December 31 · New Year’s Eve', first: 'A New Chapter Is', second: 'Almost Here, Parul! ✨', wish: 'May the year ahead bring you beautiful surprises, fresh opportunities, and countless reasons to smile. Leave behind what weighs you down and carry forward everything that makes you stronger. ❤️', subtitle: 'Counting down to a brighter year and all the wonderful things waiting for you.' },
-    'new-year-day': { date: 'January 1 · A New Beginning', first: 'Happy New Year,', second: 'Parul! 🥂', wish: 'I hope this year brings you closer to every dream you’re working towards. May you find strength on difficult days, happiness in little moments, and success in everything you do. Never stop believing in yourself. ❤️', subtitle: 'Keep shining. Your best chapters are still ahead. ✨' }
+    'new-year-day': { date: 'January · A New Beginning', first: 'Happy New Year,', second: 'Parul! 🥂', wish: 'I hope this year brings you closer to every dream you’re working towards. May you find strength on difficult days, happiness in little moments, and success in everything you do. Never stop believing in yourself. ❤️', subtitle: 'Keep shining. Your best chapters are still ahead. ✨' }
   };
   return messages[season] || null;
 };
