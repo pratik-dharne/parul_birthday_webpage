@@ -58,11 +58,11 @@ function SantaSleighFlight() {
   return (
     <div className="pointer-events-none fixed inset-0 z-[45] overflow-hidden" aria-hidden="true">
       <style>{`
-        @keyframes santa-sleigh-diagonal {
-          0%, 4% { transform: translate3d(-38vw, 20vh, 0) rotate(-9deg); opacity: 0; }
+        @keyframes santa-sleigh-horizontal {
+          0%, 4% { transform: translate3d(-38vw, 20vh, 0); opacity: 0; }
           9% { opacity: 1; }
-          34% { transform: translate3d(112vw, -5vh, 0) rotate(-9deg); opacity: 1; }
-          38%, 100% { transform: translate3d(112vw, -5vh, 0) rotate(-9deg); opacity: 0; }
+          34% { transform: translate3d(112vw, 20vh, 0); opacity: 1; }
+          38%, 100% { transform: translate3d(112vw, 20vh, 0); opacity: 0; }
         }
         @keyframes santa-sleigh-bob {
           0%, 100% { translate: 0 0; }
@@ -74,7 +74,7 @@ function SantaSleighFlight() {
       `}</style>
       <div
         className="santa-sleigh-flight absolute left-0 top-0 flex items-center whitespace-nowrap drop-shadow-[0_5px_10px_rgba(70,35,55,0.25)]"
-        style={{ animation: "santa-sleigh-diagonal 20s ease-in-out 1.5s infinite" }}
+        style={{ animation: "santa-sleigh-horizontal 20s ease-in-out 1.5s infinite" }}
       >
         <div className="flex items-center gap-1 text-[2.35rem] sm:text-[3.6rem]" style={{ animation: "santa-sleigh-bob 1.5s ease-in-out infinite" }}>
           <span className="text-[#6B3C28]">🦌</span>
