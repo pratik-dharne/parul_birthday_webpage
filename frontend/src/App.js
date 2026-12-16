@@ -53,7 +53,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="bg-[#FFFDF9] text-[#4A3245] antialiased overflow-x-clip">
+    <div className={`bg-[#FFFDF9] text-[#4A3245] antialiased overflow-x-clip ${(() => { const preview = new URLSearchParams(window.location.search).get("seasonal-preview"); const now = new Date(); return preview === "new-year-day" || (!preview && now.getMonth() === 0 && now.getDate() === 1) ? "new-year-theme" : ""; })()}`}>
       <AnimatePresence>
         {!unlocked && <PasswordGate onUnlock={() => setUnlocked(true)} />}
       </AnimatePresence>
