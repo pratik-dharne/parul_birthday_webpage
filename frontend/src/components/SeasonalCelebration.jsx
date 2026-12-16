@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
-import confetti from "canvas-confetti";
 
 const getSeason = () => {
   // Optional preview override for reviewing seasonal designs before their dates.
@@ -54,34 +53,167 @@ function Snowfall() {
   );
 }
 
-function Fireworks() {
+function Fireworks({ fixed = false }) {
+  const canvasRef = useRef(null);
+
   useEffect(() => {
-    const colors = ["#F7D98B", "#F4C2D7", "#FFFFFF", "#A8D8B9"];
-    const launch = () => {
-      confetti({
-        particleCount: 65,
-        spread: 85,
-        startVelocity: 38,
-        gravity: 0.85,
-        ticks: 170,
-        origin: { x: 0.12, y: 0.62 },
-        colors,
-      });
-      confetti({
-        particleCount: 65,
-        spread: 85,
-        startVelocity: 38,
-        gravity: 0.85,
-        ticks: 170,
-        origin: { x: 0.88, y: 0.62 },
-        colors,
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return undefined;
+
+    let animationFrame;
+    let width = 0;
+    let height = 0;
+    let lastLaunch = 0;
+    const rockets = [];
+    const particles = [];
+    const flashes = [];
+    const colors = ["#FFD166", "#FF6B9A", "#8BE9FD", "#C9A7FF", "#FFFFFF", "#A8E6CF"];
+
+    const resize = () => {
+      const bounds = canvas.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = bounds.width;
+      height = bounds.height;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+
+    const launchRocket = () => {
+      const x = width * (0.12 + Math.random() * 0.76);
+      const targetY = height * (0.16 + Math.random() * 0.34);
+      rockets.push({
+        x,
+        y: height + 8,
+        previousY: height + 8,
+        targetY,
+        speed: 5.2 + Math.random() * 2.2,
+        color: colors[Math.floor(Math.random() * colors.length)],
       });
     };
-    launch();
-    const interval = setInterval(launch, 1800);
-    return () => clearInterval(interval);
+
+    const explode = (rocket) => {
+      const count = 85 + Math.floor(Math.random() * 45);
+      const color = rocket.color;
+      for (let i = 0; i < count; i += 1) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.08;
+        const speed = 1.3 + Math.random() * 4.2;
+        particles.push({
+          x: rocket.x,
+          y: rocket.y,
+          previousX: rocket.x,
+          previousY: rocket.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 65 + Math.random() * 35,
+          maxLife: 100,
+          radius: 1 + Math.random() * 1.5,
+          color: Math.random() < 0.16 ? "#FFFFFF" : color,
+        });
+      }
+      flashes.push({ x: rocket.x, y: rocket.y, radius: 3, alpha: 0.9, color });
+    };
+
+    const draw = (time) => {
+      context.clearRect(0, 0, width, height);
+      context.globalCompositeOperation = "lighter";
+
+      if (time - lastLaunch > 700 + Math.random() * 650) {
+        launchRocket();
+        if (Math.random() > 0.68) launchRocket();
+        lastLaunch = time;
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i -= 1) {
+        const rocket = rockets[i];
+        rocket.previousY = rocket.y;
+        rocket.y -= rocket.speed;
+        rocket.x += Math.sin(time / 260 + i) * 0.35;
+
+        context.beginPath();
+        context.moveTo(rocket.x, rocket.y + 18);
+        context.lineTo(rocket.x, rocket.y);
+        context.strokeStyle = rocket.color;
+        context.lineWidth = 2;
+        context.shadowBlur = 14;
+        context.shadowColor = rocket.color;
+        context.stroke();
+
+        context.beginPath();
+        context.arc(rocket.x, rocket.y, 2.5, 0, Math.PI * 2);
+        context.fillStyle = "#FFFFFF";
+        context.fill();
+
+        if (rocket.y <= rocket.targetY) {
+          explode(rocket);
+          rockets.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i -= 1) {
+        const particle = particles[i];
+        particle.previousX = particle.x;
+        particle.previousY = particle.y;
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.vy += 0.035;
+        particle.vx *= 0.992;
+        particle.vy *= 0.992;
+        particle.life -= 1;
+
+        const alpha = Math.max(0, particle.life / particle.maxLife);
+        context.beginPath();
+        context.moveTo(particle.previousX, particle.previousY);
+        context.lineTo(particle.x, particle.y);
+        context.strokeStyle = particle.color;
+        context.globalAlpha = alpha;
+        context.lineWidth = particle.radius;
+        context.shadowBlur = 10;
+        context.shadowColor = particle.color;
+        context.stroke();
+
+        if (particle.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = flashes.length - 1; i >= 0; i -= 1) {
+        const flash = flashes[i];
+        context.beginPath();
+        context.arc(flash.x, flash.y, flash.radius, 0, Math.PI * 2);
+        context.strokeStyle = flash.color;
+        context.globalAlpha = flash.alpha;
+        context.lineWidth = 3;
+        context.shadowBlur = 24;
+        context.shadowColor = flash.color;
+        context.stroke();
+        flash.radius += 3;
+        flash.alpha -= 0.07;
+        if (flash.alpha <= 0) flashes.splice(i, 1);
+      }
+
+      context.globalAlpha = 1;
+      context.globalCompositeOperation = "source-over";
+      context.shadowBlur = 0;
+      animationFrame = window.requestAnimationFrame(draw);
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+    animationFrame = window.requestAnimationFrame(draw);
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener("resize", resize);
+    };
   }, []);
-  return null;
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className={fixed ? "pointer-events-none fixed inset-0 z-[6] h-full w-full" : "pointer-events-none absolute inset-0 z-[1] h-full w-full"}
+    />
+  );
 }
 
 function getTimeRemaining() {
@@ -129,6 +261,6 @@ export default function SeasonalCelebration({ unlocked }) {
     {showLights && <ChristmasLights />}
     {showSnow && <Snowfall />}
     {season === "new-year-eve" && unlocked && <NewYearCard isEve />}
-    {season === "new-year-day" && unlocked && <Fireworks />}
+    {season === "new-year-day" && unlocked && <Fireworks fixed />}
   </>;
 }
