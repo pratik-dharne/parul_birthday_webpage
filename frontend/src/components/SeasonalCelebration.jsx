@@ -61,8 +61,10 @@ function SantaSleighFlight() {
         @keyframes santa-sleigh-horizontal {
           0%, 4% { transform: translate3d(-38vw, 20vh, 0); opacity: 0; }
           9% { opacity: 1; }
-          34% { transform: translate3d(112vw, 20vh, 0); opacity: 1; }
-          38%, 100% { transform: translate3d(112vw, 20vh, 0); opacity: 0; }
+          17% { transform: translate3d(5vw, 17vh, 0); opacity: 1; }
+          25% { transform: translate3d(55vw, 22vh, 0); opacity: 1; }
+          34% { transform: translate3d(112vw, 18vh, 0); opacity: 1; }
+          38%, 100% { transform: translate3d(112vw, 18vh, 0); opacity: 0; }
         }
         @keyframes santa-sleigh-bob {
           0%, 100% { translate: 0 0; }
