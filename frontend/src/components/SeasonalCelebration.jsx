@@ -120,7 +120,7 @@ function Fireworks({ fixed = false }) {
     const rockets = [];
     const particles = [];
     const flashes = [];
-    const colors = ["#FFD166", "#FF6B9A", "#8BE9FD", "#C9A7FF", "#FFFFFF", "#A8E6CF"];
+    const colors = ["#FFE08A", "#FF75B5", "#62D8FF", "#B69BFF", "#FFFFFF", "#72F2D2", "#FF9B6B"];
 
     const resize = () => {
       const bounds = canvas.getBoundingClientRect();
