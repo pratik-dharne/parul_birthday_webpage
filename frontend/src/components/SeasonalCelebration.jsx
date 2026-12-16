@@ -87,7 +87,7 @@ function SantaSleighFlight() {
       `}</style>
       <div
         className="santa-sleigh-flight absolute left-0 top-0 flex items-center whitespace-nowrap drop-shadow-[0_5px_10px_rgba(70,35,55,0.25)]"
-        style={{ animation: "santa-sleigh-flight-path 19s linear 1.5s infinite" }}
+        style={{ animation: "santa-sleigh-flight-path 15s linear 1.5s infinite" }}
       >
         <div className="flex items-center gap-1 text-[2.35rem] sm:text-[3.6rem]" style={{ animation: "santa-sleigh-bob 1.5s ease-in-out infinite" }}>
           <span className="text-[#6B3C28]">🦌</span>
