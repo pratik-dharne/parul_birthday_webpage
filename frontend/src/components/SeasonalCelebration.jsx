@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import confetti from "canvas-confetti";
 
 const getSeason = () => {
   // Optional preview override for reviewing seasonal designs before their dates.
@@ -53,6 +54,36 @@ function Snowfall() {
   );
 }
 
+function Fireworks() {
+  useEffect(() => {
+    const colors = ["#F7D98B", "#F4C2D7", "#FFFFFF", "#A8D8B9"];
+    const launch = () => {
+      confetti({
+        particleCount: 65,
+        spread: 85,
+        startVelocity: 38,
+        gravity: 0.85,
+        ticks: 170,
+        origin: { x: 0.12, y: 0.62 },
+        colors,
+      });
+      confetti({
+        particleCount: 65,
+        spread: 85,
+        startVelocity: 38,
+        gravity: 0.85,
+        ticks: 170,
+        origin: { x: 0.88, y: 0.62 },
+        colors,
+      });
+    };
+    launch();
+    const interval = setInterval(launch, 1800);
+    return () => clearInterval(interval);
+  }, []);
+  return null;
+}
+
 function getTimeRemaining() {
   const now = new Date();
   const total = Math.max(0, new Date(now.getFullYear() + 1, 0, 1) - now);
@@ -69,7 +100,7 @@ function NewYearCard({ isEve }) {
 
   return (
     <section data-testid={isEve ? "seasonal-new-year-countdown" : "seasonal-new-year-card"} className="relative overflow-hidden bg-gradient-to-br from-[#241B3D] via-[#3A2854] to-[#6B3C68] px-6 py-20 text-white sm:py-24">
-      {!isEve && <Fireworks />}
+      <Fireworks />
       <div className="pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" style={{ background:"radial-gradient(circle at 50% 15%, rgba(255,215,150,0.45), transparent 55%)" }} />
       <motion.div initial={{ opacity:0, y:24 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }} transition={{ duration:0.8 }} className="relative z-10 mx-auto max-w-3xl text-center">
         <Sparkles className="mx-auto mb-5 text-[#F7D98B]" size={28} />
@@ -97,6 +128,7 @@ export default function SeasonalCelebration({ unlocked }) {
   return <>
     {showLights && <ChristmasLights />}
     {showSnow && <Snowfall />}
-    {season === "new-year-eve" && <NewYearCard isEve />}
+    {season === "new-year-eve" && unlocked && <NewYearCard isEve />}
+    {season === "new-year-day" && unlocked && <Fireworks />}
   </>;
 }
