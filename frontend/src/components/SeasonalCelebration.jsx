@@ -62,20 +62,20 @@ function SantaSleighFlight() {
           0%, 4% { transform: translate3d(-38vw, 24vh, 0); opacity: 0; }
           9% { opacity: 1; }
           18% { transform: translate3d(8vw, 10vh, 0); opacity: 1; }
-          27% { transform: translate3d(38vw, 25vh, 0); opacity: 1; }
-          35%, 48% { transform: translate3d(38vw, 25vh, 0); opacity: 1; }
-          58% { transform: translate3d(58vw, 8vh, 0); opacity: 1; }
-          78% { transform: translate3d(88vw, 16vh, 0); opacity: 1; }
+          27% { transform: translate3d(30vw, 25vh, 0); opacity: 1; }
+          34% { transform: translate3d(40vw, 22vh, 0); opacity: 1; }
+          38% { transform: translate3d(45vw, 16vh, 0); opacity: 1; }
+          42% { transform: translate3d(51vw, 13vh, 0); opacity: 1; }
+          46% { transform: translate3d(57vw, 16vh, 0); opacity: 1; }
+          50% { transform: translate3d(60vw, 22vh, 0); opacity: 1; }
+          54% { transform: translate3d(57vw, 28vh, 0); opacity: 1; }
+          58% { transform: translate3d(51vw, 31vh, 0); opacity: 1; }
+          62% { transform: translate3d(45vw, 28vh, 0); opacity: 1; }
+          66% { transform: translate3d(42vw, 22vh, 0); opacity: 1; }
+          70% { transform: translate3d(51vw, 13vh, 0); opacity: 1; }
+          80% { transform: translate3d(80vw, 13vh, 0); opacity: 1; }
           90% { transform: translate3d(112vw, 5vh, 0); opacity: 1; }
           94%, 100% { transform: translate3d(112vw, 5vh, 0); opacity: 0; }
-        }
-        @keyframes santa-sleigh-circle-once {
-          0%, 35% { transform: translate(0, 0); }
-          38% { transform: translate(0, -13px); }
-          41% { transform: translate(13px, 0); }
-          44% { transform: translate(0, 13px); }
-          47% { transform: translate(-13px, 0); }
-          50%, 100% { transform: translate(0, 0); }
         }
         @keyframes santa-sleigh-bob {
           0%, 100% { translate: 0 0; }
@@ -87,9 +87,9 @@ function SantaSleighFlight() {
       `}</style>
       <div
         className="santa-sleigh-flight absolute left-0 top-0 flex items-center whitespace-nowrap drop-shadow-[0_5px_10px_rgba(70,35,55,0.25)]"
-        style={{ animation: "santa-sleigh-flight-path 22s ease-in-out 1.5s infinite" }}
+        style={{ animation: "santa-sleigh-flight-path 22s linear 1.5s infinite" }}
       >
-        <div className="santa-sleigh-circle flex items-center gap-1 text-[2.35rem] sm:text-[3.6rem]" style={{ animation: "santa-sleigh-circle-once 22s linear 1.5s infinite, santa-sleigh-bob 1.5s ease-in-out infinite" }}>
+        <div className="flex items-center gap-1 text-[2.35rem] sm:text-[3.6rem]" style={{ animation: "santa-sleigh-bob 1.5s ease-in-out infinite" }}>
           <span className="text-[#6B3C28]">🦌</span>
           <span className="text-[#6B3C28] -ml-3">🦌</span>
           <span className="text-[#6B3C28] -ml-3">🦌</span>
