@@ -58,13 +58,16 @@ function Fireworks({ fixed = false }) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d");
+    const context = canvas?.getContext("2d", { alpha: true });
     if (!canvas || !context) return undefined;
 
-    let animationFrame;
+    let animationFrame = null;
+    let frameTimer = null;
     let width = 0;
     let height = 0;
     let lastLaunch = 0;
+    let isDisposed = false;
+    const FRAME_INTERVAL = 1000 / 30;
     const rockets = [];
     const particles = [];
     const flashes = [];
@@ -72,11 +75,13 @@ function Fireworks({ fixed = false }) {
 
     const resize = () => {
       const bounds = canvas.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      // A smaller backing store keeps the animation crisp without rendering
+      // twice as many pixels on high-DPI screens.
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
       width = bounds.width;
       height = bounds.height;
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
+      canvas.width = Math.max(1, Math.round(width * ratio));
+      canvas.height = Math.max(1, Math.round(height * ratio));
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
 
@@ -86,7 +91,6 @@ function Fireworks({ fixed = false }) {
       rockets.push({
         x,
         y: height + 8,
-        previousY: height + 8,
         targetY,
         speed: 5.2 + Math.random() * 2.2,
         color: colors[Math.floor(Math.random() * colors.length)],
@@ -94,8 +98,8 @@ function Fireworks({ fixed = false }) {
     };
 
     const explode = (rocket) => {
-      const count = 85 + Math.floor(Math.random() * 45);
-      const color = rocket.color;
+      // Fewer sparks retain the burst shape while reducing per-frame work.
+      const count = 48 + Math.floor(Math.random() * 17);
       for (let i = 0; i < count; i += 1) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.08;
         const speed = 1.3 + Math.random() * 4.2;
@@ -106,28 +110,31 @@ function Fireworks({ fixed = false }) {
           previousY: rocket.y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          life: 65 + Math.random() * 35,
-          maxLife: 100,
-          radius: 1 + Math.random() * 1.5,
-          color: Math.random() < 0.16 ? "#FFFFFF" : color,
+          life: 55 + Math.random() * 25,
+          maxLife: 80,
+          radius: 1 + Math.random() * 1.4,
+          color: Math.random() < 0.16 ? "#FFFFFF" : rocket.color,
         });
       }
-      flashes.push({ x: rocket.x, y: rocket.y, radius: 3, alpha: 0.9, color });
+      flashes.push({ x: rocket.x, y: rocket.y, radius: 3, alpha: 0.85, color: rocket.color });
     };
 
     const draw = (time) => {
+      if (isDisposed || document.hidden) return;
+
       context.clearRect(0, 0, width, height);
       context.globalCompositeOperation = "lighter";
 
-      if (time - lastLaunch > 700 + Math.random() * 650) {
+      if (time - lastLaunch > 1150 + Math.random() * 750) {
         launchRocket();
-        if (Math.random() > 0.68) launchRocket();
+        if (Math.random() > 0.86) launchRocket();
         lastLaunch = time;
       }
 
+      // Rocket trails are the only continuously glowing strokes.
+      context.shadowBlur = 8;
       for (let i = rockets.length - 1; i >= 0; i -= 1) {
         const rocket = rockets[i];
-        rocket.previousY = rocket.y;
         rocket.y -= rocket.speed;
         rocket.x += Math.sin(time / 260 + i) * 0.35;
 
@@ -135,9 +142,8 @@ function Fireworks({ fixed = false }) {
         context.moveTo(rocket.x, rocket.y + 18);
         context.lineTo(rocket.x, rocket.y);
         context.strokeStyle = rocket.color;
-        context.lineWidth = 2;
-        context.shadowBlur = 14;
         context.shadowColor = rocket.color;
+        context.lineWidth = 2;
         context.stroke();
 
         context.beginPath();
@@ -151,6 +157,9 @@ function Fireworks({ fixed = false }) {
         }
       }
 
+      // Spark trails use additive blending instead of an expensive shadow
+      // blur on every individual particle.
+      context.shadowBlur = 0;
       for (let i = particles.length - 1; i >= 0; i -= 1) {
         const particle = particles[i];
         particle.previousX = particle.x;
@@ -162,29 +171,26 @@ function Fireworks({ fixed = false }) {
         particle.vy *= 0.992;
         particle.life -= 1;
 
-        const alpha = Math.max(0, particle.life / particle.maxLife);
         context.beginPath();
         context.moveTo(particle.previousX, particle.previousY);
         context.lineTo(particle.x, particle.y);
         context.strokeStyle = particle.color;
-        context.globalAlpha = alpha;
+        context.globalAlpha = Math.max(0, particle.life / particle.maxLife);
         context.lineWidth = particle.radius;
-        context.shadowBlur = 10;
-        context.shadowColor = particle.color;
         context.stroke();
 
         if (particle.life <= 0) particles.splice(i, 1);
       }
 
+      context.shadowBlur = 12;
       for (let i = flashes.length - 1; i >= 0; i -= 1) {
         const flash = flashes[i];
         context.beginPath();
         context.arc(flash.x, flash.y, flash.radius, 0, Math.PI * 2);
         context.strokeStyle = flash.color;
+        context.shadowColor = flash.color;
         context.globalAlpha = flash.alpha;
         context.lineWidth = 3;
-        context.shadowBlur = 24;
-        context.shadowColor = flash.color;
         context.stroke();
         flash.radius += 3;
         flash.alpha -= 0.07;
@@ -194,16 +200,47 @@ function Fireworks({ fixed = false }) {
       context.globalAlpha = 1;
       context.globalCompositeOperation = "source-over";
       context.shadowBlur = 0;
-      animationFrame = window.requestAnimationFrame(draw);
+      // Schedule the next paint at ~30 FPS rather than drawing on every
+      // display refresh. This also avoids unnecessary work on 60/120 Hz screens.
+      frameTimer = window.setTimeout(() => {
+        animationFrame = window.requestAnimationFrame(draw);
+      }, FRAME_INTERVAL);
+    };
+
+    const start = () => {
+      if (isDisposed || document.hidden || frameTimer !== null || animationFrame !== null) return;
+      frameTimer = window.setTimeout(() => {
+        frameTimer = null;
+        animationFrame = window.requestAnimationFrame((time) => {
+          animationFrame = null;
+          draw(time);
+        });
+      }, 0);
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (frameTimer !== null) window.clearTimeout(frameTimer);
+        if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
+        frameTimer = null;
+        animationFrame = null;
+      } else {
+        lastLaunch = 0;
+        start();
+      }
     };
 
     resize();
     window.addEventListener("resize", resize);
-    animationFrame = window.requestAnimationFrame(draw);
+    document.addEventListener("visibilitychange", handleVisibility);
+    start();
 
     return () => {
-      window.cancelAnimationFrame(animationFrame);
+      isDisposed = true;
+      if (frameTimer !== null) window.clearTimeout(frameTimer);
+      if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
 
