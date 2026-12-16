@@ -53,6 +53,42 @@ function Snowfall() {
   );
 }
 
+
+function SantaSleighFlight() {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[45] overflow-hidden" aria-hidden="true">
+      <style>{`
+        @keyframes santa-sleigh-diagonal {
+          0%, 4% { transform: translate3d(-38vw, 20vh, 0) rotate(-9deg); opacity: 0; }
+          9% { opacity: 1; }
+          34% { transform: translate3d(112vw, -5vh, 0) rotate(-9deg); opacity: 1; }
+          38%, 100% { transform: translate3d(112vw, -5vh, 0) rotate(-9deg); opacity: 0; }
+        }
+        @keyframes santa-sleigh-bob {
+          0%, 100% { translate: 0 0; }
+          50% { translate: 0 -7px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .santa-sleigh-flight { animation: none !important; display: none !important; }
+        }
+      `}</style>
+      <div
+        className="santa-sleigh-flight absolute left-0 top-0 flex items-center whitespace-nowrap drop-shadow-[0_5px_10px_rgba(70,35,55,0.25)]"
+        style={{ animation: "santa-sleigh-diagonal 20s ease-in-out 1.5s infinite" }}
+      >
+        <div className="flex items-center gap-1 text-[2.35rem] sm:text-[3.6rem]" style={{ animation: "santa-sleigh-bob 1.5s ease-in-out infinite" }}>
+          <span className="text-[#6B3C28]">🦌</span>
+          <span className="text-[#6B3C28] -ml-3">🦌</span>
+          <span className="text-[#6B3C28] -ml-3">🦌</span>
+          <span className="-ml-1">🛷</span>
+          <span className="-ml-3">🎅</span>
+        </div>
+        <span className="ml-2 text-xl text-[#F7D98B] sm:text-2xl">✦ · ✧ · ✦</span>
+      </div>
+    </div>
+  );
+}
+
 function Fireworks({ fixed = false }) {
   const canvasRef = useRef(null);
 
@@ -297,6 +333,7 @@ export default function SeasonalCelebration({ unlocked }) {
   return <>
     {showLights && <ChristmasLights />}
     {showSnow && <Snowfall />}
+    {season === "christmas-day" && <SantaSleighFlight />}
     {season === "new-year-eve" && unlocked && <NewYearCard isEve />}
     {season === "new-year-day" && unlocked && <Fireworks fixed />}
   </>;
